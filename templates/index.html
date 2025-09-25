@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Web Scraper{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Jobs -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-2xl font-bold mb-4">Recent Jobs</h2>
+        {% if jobs %}
+            <div class="space-y-4">
+                {% for job in jobs %}
+                <div class="border-l-4 border-blue-500 pl-4">
+                    <h3 class="font-semibold">{{ job[0] }}</h3>
+                    <p class="text-gray-600">{{ job[1] }} - {{ job[2] }}</p>
+                    {% if job[5] %}<p class="text-green-600 font-medium">{{ job[5] }}</p>{% endif %}
+                    <p class="text-sm text-gray-500">Scraped: {{ job[7] }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4">
+                <a href="/jobs" class="text-blue-600 hover:underline">View all jobs →</a>
+            </div>
+        {% else %}
+            <p class="text-gray-500">No jobs found. Start scraping to see results!</p>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Properties -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-2xl font-bold mb-4">Recent Properties</h2>
+        {% if properties %}
+            <div class="space-y-4">
+                {% for prop in properties %}
+                <div class="border-l-4 border-green-500 pl-4">
+                    <h3 class="font-semibold">{{ prop[0] }}</h3>
+                    <p class="text-lg font-bold text-green-600">{{ prop[1] }}</p>
+                    <p class="text-gray-600">{{ prop[2] }} - {{ prop[3] }}BR/{{ prop[4] }}BA</p>
+                    <p class="text-sm text-gray-500">Scraped: {{ prop[8] }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4">
+                <a href="/properties" class="text-blue-600 hover:underline">View all properties →</a>
+            </div>
+        {% else %}
+            <p class="text-gray-500">No properties found. Start scraping to see results!</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="mt-8 bg-white rounded-lg shadow p-6">
+    <h2 class="text-2xl font-bold mb-4">Quick Actions</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <a href="/scrape" class="bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-lg text-center transition">
+            <h3 class="font-semibold">Start New Scrape</h3>
+            <p class="text-sm">Scrape jobs and properties</p>
+        </a>
+        <div class="bg-gray-100 p-4 rounded-lg text-center">
+            <h3 class="font-semibold">Total Records</h3>
+            <p class="text-2xl font-bold">{{ (jobs|length) + (properties|length) }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

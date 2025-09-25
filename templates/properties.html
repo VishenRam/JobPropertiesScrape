@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Properties - Web Scraper{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow">
+    <div class="p-6 border-b">
+        <h1 class="text-3xl font-bold">Property Listings</h1>
+        <p class="text-gray-600">{{ properties|length }} properties found</p>
+    </div>
+    
+    <div class="p-6">
+        {% if properties %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for prop in properties %}
+                <div class="border rounded-lg overflow-hidden hover:shadow-md transition">
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold mb-2">{{ prop[0] }}</h3>
+                        
+                        <div class="text-2xl font-bold text-green-600 mb-2">{{ prop[1] }}</div>
+                        
+                        <div class="text-gray-600 mb-3">
+                            <p>📍 {{ prop[2] }}</p>
+                            <p>🛏️ {{ prop[3] }} bed • 🚿 {{ prop[4] }} bath</p>
+                            {% if prop[7] %}<p class="text-sm">Posted: {{ prop[7] }}</p>{% endif %}
+                        </div>
+                        
+                        <p class="text-gray-700 mb-4 text-sm">{{ prop[5] }}</p>
+                        
+                        <div class="flex justify-between items-center">
+                            {% if prop[6] %}
+                            <a href="{{ prop[6] }}" target="_blank" class="text-blue-600 hover:underline text-sm">
+                                View Property →
+                            </a>
+                            {% else %}
+                            <span></span>
+                            {% endif %}
+                            <span class="text-xs text-gray-500">{{ prop[8] }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-12">
+                <p class="text-gray-500 text-lg">No properties found.</p>
+                <a href="/scrape" class="mt-4 inline-block bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition">
+                    Start Scraping Properties
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

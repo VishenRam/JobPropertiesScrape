@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Scraper Control - Web Scraper{% endblock %}
+
+{% block content %}
+<div x-data="{ 
+    jobsLoading: false,
+    propertiesLoading: false,
+    message: '',
+    messageType: 'info'
+}">
+    <!-- Status Messages -->
+    <div x-show="message" x-text="message" 
+         :class="{
+             'bg-green-100 text-green-700 border-green-300': messageType === 'success',
+             'bg-red-100 text-red-700 border-red-300': messageType === 'error',
+             'bg-blue-100 text-blue-700 border-blue-300': messageType === 'info'
+         }"
+         class="p-4 rounded-lg border mb-6 transition-all"
+         x-transition>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Job Scraping -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-2xl font-bold mb-4">Scrape Job Postings</h2>
+            
+            <form @submit.prevent="scrapeJobs()" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Search Term</label>
+                    <input type="text" x-model="jobSearchTerm" 
+                           value="python developer"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Location (optional)</label>
+                    <input type="text" x-model="jobLocation" 
+                           placeholder="e.g., San Francisco, CA"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pages to Scrape</label>
+                    <select x-model="jobPages" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                        <option value="1">1 page</option>
+                        <option value="2">2 pages</option>
+                        <option value="3">3 pages</option>
+                    </select>
+                </div>
+                
+                <button type="submit" 
+                        :disabled="jobsLoading"
+                        :class="{ 'opacity-50 cursor-not-allowed': jobsLoading }"
+                        class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition">
+                    <span x-show="!jobsLoading">Scrape Jobs</span>
+                    <span x-show="jobsLoading">Scraping...</span>
+                </button>
+            </form>
+        </div>
+        
+        <!-- Property Scraping -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-2xl font-bold mb-4">Scrape Property Listings</h2>
+            
+            <form @submit.prevent="scrapeProperties()" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                    <input type="text" x-model="propertyLocation" 
+                           placeholder="e.g., Downtown, Manhattan"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pages to Scrape</label>
+                    <select x-model="propertyPages" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                        <option value="1">1 page</option>
+                        <option value="2">2 pages</option>
+                        <option value="3">3 pages</option>
+                    </select>
+                </div>
+                
+                <button type="submit" 
+                        :disabled="propertiesLoading"
+                        :class="{ 'opacity-50 cursor-not-allowed': propertiesLoading }"
+                        class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg transition">
+                    <span x-show="!propertiesLoading">Scrape Properties</span>
+                    <span x-show="propertiesLoading">Scraping...</span>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Instructions -->
+    <div class="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-yellow-800 mb-2">Important Notes</h3>
+        <ul class="text-yellow-700 space-y-1">
+            <li>• Job scraping uses sample data for demonstration purposes</li>
+            <li>• Property listings are generated as examples</li>
+            <li>• Real scraping would need to respect robots.txt and rate limits</li>
+            <li>• Always check website terms of service before scraping</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+function scrapeJobs() {
+    this.jobsLoading = true;
+    this.message = '';
+    
+    fetch('/api/scrape/jobs', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            search_term: this.jobSearchTerm || 'python developer',
+            location: this.jobLocation || '',
+            pages: parseInt(this.jobPages || 1)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        this.jobsLoading = false;
+        this.message = data.message;
+        this.messageType = data.success ? 'success' : 'error';
+        
+        if (data.success) {
+            setTimeout(() => {
+                window.location.href = '/jobs';
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        this.jobsLoading = false;
+        this.message = 'Error: ' + error.message;
+        this.messageType = 'error';
+    });
+}
+
+function scrapeProperties() {
+    this.propertiesLoading = true;
+    this.message = '';
+    
+    fetch('/api/scrape/properties', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            location: this.propertyLocation || '',
+            pages: parseInt(this.propertyPages || 1)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        this.propertiesLoading = false;
+        this.message = data.message;
+        this.messageType = data.success ? 'success' : 'error';
+        
+        if (data.success) {
+            setTimeout(() => {
+                window.location.href = '/properties';
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        this.propertiesLoading = false;
+        this.message = 'Error: ' + error.message;
+        this.messageType = 'error';
+    });
+}
+</script>
+{% endblock %}
